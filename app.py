@@ -1,26 +1,16 @@
-import requests
-import sys
+import os
+import redis
 
-# Because of network_mode: "host", localhost points directly to your Ubuntu host
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL_NAME = "qwen3.5:4b" 
+from flask import Flask
 
-payload = {
-    "model": MODEL_NAME,
-    "prompt": "Write a one-sentence confirmation message in Portuguese saying that the container successfully connected to the LLM.",
-    "stream": False
-}
+app = Flask(__name__)
+cache = redis.Redis(
+    host=os.getenv("REDIS_HOST", "redis"),
+    port=int(os.getenv("REDIS_PORT", "6379")),
+)
 
-try:
-    print(f"Attempting to connect to Ollama at {OLLAMA_URL}...")
-    response = requests.post(OLLAMA_URL, json=payload, timeout=30)
-    response.raise_for_status() # Raises an error for bad HTTP status codes
+@app.route("/")
+def hello():
+    count = cache.incr("hits")
+    return (f"Hello from a container. Number of hits:{count}.\n")
 
-    data = response.json()
-    print("\n✅ SUCCESS! Container communicated with the host's Ollama.")
-    print(f"🤖 Qwen says: {data.get('response')}")
-
-except requests.exceptions.RequestException as e:
-    print("\n❌ FAILED to connect to Ollama.")
-    print(f"Error details: {e}")
-    sys.exit(1)
