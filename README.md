@@ -31,7 +31,7 @@ to ensure a leaner image.
 
 I again start by setting the working directory
 I copy only the project files from the builder image,
-And set the flask binary to path, also setting the flask
+and set the flask binary to path, also setting the flask
 environment variables the values it needs to work:
 	* To identify the app
 	* To set where it will run, if not set, the container
