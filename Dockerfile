@@ -15,6 +15,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked
 RUN apk del gcc musl-dev linux-headers
 
+
 FROM python:3.12-alpine
 WORKDIR /app
 COPY --from=builder /app /app
